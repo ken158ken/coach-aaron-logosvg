@@ -142,6 +142,7 @@
     </label>
     <label><input type="checkbox" id="expTransparent" checked> 去背(透明背景)</label>
     <button id="expBtn">產生並下載 PNG</button>
+    <button id="expSvgBtn">下載 SVG</button>
   </div>
   <div class="checker" style="border-radius:8px;overflow:hidden;">
     <div class="img-wrap"><canvas id="expCanvas" style="width:100%;max-width:420px;display:block;margin:auto"></canvas></div>
@@ -195,6 +196,20 @@
     return transparent ? text.replace(/<rect[^>]*fill="#ffffff"[^>]*\/>\s*/i, '') : text;
   }
 
+  // 把 SVG 的預設顯示尺寸改成指定 px(viewBox 不動,向量比例不變)
+  function resizeSvg(text, size) {
+    return text.replace(/(<svg[^>]*?)\swidth="[^"]*"\sheight="[^"]*"/i,
+      `$1 width="${size}" height="${size}"`);
+  }
+
+  function downloadBlob(blob, name) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
   async function renderPreview() {
     try {
       const size = expSize();
@@ -221,13 +236,27 @@
   expBtn.addEventListener('click', async () => {
     if (!(await renderPreview())) return;
     expCanvas.toBlob(blob => {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = expSrc.value.replace('.svg', '') + '_' + expSize() + 'px' +
-        (expTransparent.checked ? '_transparent' : '') + '.png';
-      a.click();
-      URL.revokeObjectURL(a.href);
+      downloadBlob(blob, expSrc.value.replace('.svg', '') + '_' + expSize() + 'px' +
+        (expTransparent.checked ? '_transparent' : '') + '.png');
     }, 'image/png');
+  });
+
+  const expSvgBtn = document.getElementById('expSvgBtn');
+  expSvgBtn.addEventListener('click', async () => {
+    try {
+      const size = expSize();
+      let text = makeSvg(await loadSvgText(expSrc.value), expTransparent.checked);
+      text = resizeSvg(text, size);
+      downloadBlob(new Blob([text], { type: 'image/svg+xml' }),
+        expSrc.value.replace('.svg', '') + '_' + size + 'px' +
+        (expTransparent.checked ? '_transparent' : '') + '.svg');
+      expHint.textContent = `已下載 SVG:${size}×${size}px` +
+        (expTransparent.checked ? '(透明背景)' : '(白色背景)') +
+        '。SVG 是向量檔,這個尺寸只是預設顯示大小,之後放多大都不會糊。';
+    } catch (e) {
+      expHint.textContent = '讀取 SVG 失敗:' + e.message +
+        '(直接雙擊開啟 html 會被瀏覽器擋 fetch,請用 Go Live / Live Server 開啟)';
+    }
   });
 
   expSizeSel.addEventListener('change', () => {
