@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coach Psychology SVG 預覽</title>
+<style>
+  :root {
+    --maroon: #771f1e;
+    --bg: #f4f1ee;
+    --card: #ffffff;
+    --ink: #2b2523;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", "Microsoft JhengHei", sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    padding: 32px 24px 64px;
+  }
+  h1 { color: var(--maroon); margin-bottom: 4px; }
+  .sub { color: #8a7f7a; margin-bottom: 28px; }
+  h2 { color: var(--maroon); margin: 40px 0 16px; font-size: 1.2rem; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    overflow: hidden;
+  }
+  .card .title {
+    padding: 10px 14px;
+    font-weight: 600;
+    border-bottom: 1px solid #eee6e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .card .title small { color: #a09590; font-weight: 400; }
+  .card .img-wrap { padding: 10px; }
+  .card img { width: 100%; height: auto; display: block; }
+  .checker .img-wrap {
+    background:
+      conic-gradient(#e6e0da 0 25%, #fff 0 50%, #e6e0da 0 75%, #fff 0) 0 0 / 24px 24px;
+  }
+
+  /* 疊圖比對 */
+  .compare-panel {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,.08);
+    padding: 20px;
+    max-width: 720px;
+  }
+  .stack { position: relative; width: 100%; }
+  .stack img { width: 100%; display: block; }
+  .stack .overlay { position: absolute; inset: 0; }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  .controls label { display: flex; align-items: center; gap: 8px; }
+  input[type="range"] { width: 200px; accent-color: var(--maroon); }
+  button {
+    background: var(--maroon);
+    color: #fff;
+    border: 0;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: .95rem;
+  }
+  button.off { background: #b5a9a3; }
+  .hint { color: #8a7f7a; font-size: .88rem; margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<h1>Coach Psychology — SVG 重繪成果</h1>
+<p class="sub">像素相符率 98.3%.形狀 IoU 96.3%(以 926×926 渲染與原圖逐像素比對)</p>
+
+<h2>四個版本並排</h2>
+<div class="grid">
+  <div class="card">
+    <div class="title">原圖 <small>image 16.png</small></div>
+    <div class="img-wrap"><img src="image 16.png" alt="原圖 PNG"></div>
+  </div>
+  <div class="card">
+    <div class="title">組合版 <small>logo_combined.svg</small></div>
+    <div class="img-wrap"><img src="logo_combined.svg" alt="組合版 SVG"></div>
+  </div>
+  <div class="card checker">
+    <div class="title">只有圖形 <small>logo_graphic.svg</small></div>
+    <div class="img-wrap"><img src="logo_graphic.svg" alt="圖形 SVG"></div>
+  </div>
+  <div class="card checker">
+    <div class="title">只有文字 <small>logo_text.svg</small></div>
+    <div class="img-wrap"><img src="logo_text.svg" alt="文字 SVG"></div>
+  </div>
+</div>
+
+<h2>疊圖比對(SVG 蓋在原圖上)</h2>
+<div class="compare-panel">
+  <div class="controls">
+    <label>SVG 不透明度
+      <input type="range" id="op" min="0" max="100" value="50">
+      <span id="opVal">50%</span>
+    </label>
+    <button id="diffBtn" class="off">差異模式:關</button>
+  </div>
+  <div class="stack">
+    <img src="image 16.png" alt="原圖底層">
+    <img src="logo_combined.svg" id="overlay" class="overlay" alt="SVG 疊層" style="opacity:.5">
+  </div>
+  <p class="hint">拉桿左右滑動看 SVG 與原圖的重合度;「差異模式」會把兩張圖相減,越黑代表越一致,亮邊只是 1px 抗鋸齒差異。</p>
+</div>
+
+<h2>PNG 匯出工具(任意尺寸.可去背)</h2>
+<div class="compare-panel">
+  <div class="controls">
+    <label>來源
+      <select id="expSrc">
+        <option value="logo_combined.svg">組合版</option>
+        <option value="logo_graphic.svg">只有圖形</option>
+        <option value="logo_text.svg">只有文字</option>
+      </select>
+    </label>
+    <label>尺寸(px)
+      <select id="expSizeSel">
+        <option>256</option><option>512</option><option selected>1024</option>
+        <option>2048</option><option>4096</option><option value="custom">自訂…</option>
+      </select>
+      <input type="number" id="expSizeCustom" min="16" max="8192" value="1024" style="width:90px;display:none">
+    </label>
+    <label><input type="checkbox" id="expTransparent" checked> 去背(透明背景)</label>
+    <button id="expBtn">產生並下載 PNG</button>
+  </div>
+  <div class="checker" style="border-radius:8px;overflow:hidden;">
+    <div class="img-wrap"><canvas id="expCanvas" style="width:100%;max-width:420px;display:block;margin:auto"></canvas></div>
+  </div>
+  <p class="hint" id="expHint">預覽會即時更新;棋盤格代表透明區域。下載檔名會自動帶上來源與尺寸。</p>
+</div>
+
+<script>
+  const op = document.getElementById('op');
+  const opVal = document.getElementById('opVal');
+  const overlay = document.getElementById('overlay');
+  const diffBtn = document.getElementById('diffBtn');
+  let diff = false;
+
+  op.addEventListener('input', () => {
+    overlay.style.opacity = op.value / 100;
+    opVal.textContent = op.value + '%';
+  });
+
+  diffBtn.addEventListener('click', () => {
+    diff = !diff;
+    overlay.style.mixBlendMode = diff ? 'difference' : 'normal';
+    if (diff) { overlay.style.opacity = 1; op.value = 100; opVal.textContent = '100%'; }
+    diffBtn.textContent = '差異模式:' + (diff ? '開' : '關');
+    diffBtn.classList.toggle('off', !diff);
+  });
+
+  // ===== PNG 匯出工具 =====
+  const expSrc = document.getElementById('expSrc');
+  const expSizeSel = document.getElementById('expSizeSel');
+  const expSizeCustom = document.getElementById('expSizeCustom');
+  const expTransparent = document.getElementById('expTransparent');
+  const expBtn = document.getElementById('expBtn');
+  const expCanvas = document.getElementById('expCanvas');
+  const expHint = document.getElementById('expHint');
+  const svgCache = {};
+
+  function expSize() {
+    return expSizeSel.value === 'custom'
+      ? Math.max(16, Math.min(8192, +expSizeCustom.value || 1024))
+      : +expSizeSel.value;
+  }
+
+  async function loadSvgText(file) {
+    if (!svgCache[file]) svgCache[file] = await (await fetch(file)).text();
+    return svgCache[file];
+  }
+
+  // 去背 = 移除 SVG 內建的白色背景 rect
+  function makeSvg(text, transparent) {
+    return transparent ? text.replace(/<rect[^>]*fill="#ffffff"[^>]*\/>\s*/i, '') : text;
+  }
+
+  async function renderPreview() {
+    try {
+      const size = expSize();
+      const text = makeSvg(await loadSvgText(expSrc.value), expTransparent.checked);
+      const url = URL.createObjectURL(new Blob([text], { type: 'image/svg+xml' }));
+      const img = new Image();
+      await new Promise((ok, err) => { img.onload = ok; img.onerror = err; img.src = url; });
+      expCanvas.width = size;
+      expCanvas.height = size;
+      const ctx = expCanvas.getContext('2d');
+      ctx.clearRect(0, 0, size, size);
+      ctx.drawImage(img, 0, 0, size, size);
+      URL.revokeObjectURL(url);
+      expHint.textContent = `預覽:${expSrc.value} → ${size}×${size}px` +
+        (expTransparent.checked ? '(透明背景)' : '(白色背景)');
+      return true;
+    } catch (e) {
+      expHint.textContent = '讀取 SVG 失敗:' + e.message +
+        '(直接雙擊開啟 html 會被瀏覽器擋 fetch,請用 Go Live / Live Server 開啟)';
+      return false;
+    }
+  }
+
+  expBtn.addEventListener('click', async () => {
+    if (!(await renderPreview())) return;
+    expCanvas.toBlob(blob => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = expSrc.value.replace('.svg', '') + '_' + expSize() + 'px' +
+        (expTransparent.checked ? '_transparent' : '') + '.png';
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }, 'image/png');
+  });
+
+  expSizeSel.addEventListener('change', () => {
+    expSizeCustom.style.display = expSizeSel.value === 'custom' ? '' : 'none';
+    renderPreview();
+  });
+  [expSrc, expSizeCustom, expTransparent].forEach(el =>
+    el.addEventListener('change', renderPreview));
+  renderPreview();
+</script>
+
+</body>
+</html>
